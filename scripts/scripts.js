@@ -83,7 +83,9 @@ function buildWidgetAutoBlocks(main) {
 function buildAutoBlocks(main) {
   try {
     // auto load `*/fragments/*` references
-    const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')].filter((f) => !f.closest('.fragment'));
+    // (accordion-faq resolves its own /fragments/faq/<topic>#<slug> reference rows)
+    const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')]
+      .filter((f) => !f.closest('.fragment') && !f.closest('.accordion-faq'));
     if (fragments.length > 0) {
       // eslint-disable-next-line import/no-cycle
       import('../blocks/fragment/fragment.js').then(({ loadFragment }) => {
@@ -191,6 +193,9 @@ async function loadEager(doc) {
   // site themes that only apply to some pages (Metadata "Template"), loaded before first paint
   if (document.body.classList.contains('studio-0101')) {
     await loadCSS(`${window.hlx.codeBasePath}/styles/studio-0101.css`);
+  }
+  if (document.body.classList.contains('viasatinternet')) {
+    await loadCSS(`${window.hlx.codeBasePath}/styles/viasatinternet.css`);
   }
   const main = doc.querySelector('main');
   if (main) {

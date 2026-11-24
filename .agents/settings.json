@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
-    "project-management@excat-extended": true
+    "project-management@excat-extended": true,
+    "edge-delivery-services@excat-marketplace": true
   }
 }
