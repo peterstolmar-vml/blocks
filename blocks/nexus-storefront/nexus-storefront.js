@@ -1,3 +1,4 @@
+/* eslint-disable no-plusplus, max-len, no-continue, no-use-before-define, no-underscore-dangle */
 /**
  * Nexus Storefront Block
  * Reads tier/addon/config data from SC JSON endpoints,
@@ -18,15 +19,15 @@
 // ─── Address data (loaded from SC or fallback) ───────────────────────────────
 
 const ADDRESS_FALLBACK = {
-  1: [['100 Main Street','San Francisco','CA'],['1250 Innovation Drive','Austin','TX'],['175 Market Plaza','Chicago','IL'],['1 Civic Center Way','Denver','CO'],['1800 Pacific Avenue','Seattle','WA']],
-  2: [['200 Broad Street','New York','NY'],['2401 Riverside Boulevard','Portland','OR'],['29 Commerce Lane','Nashville','TN'],['2100 Harbor Way','Miami','FL'],['250 University Ave','Palo Alto','CA']],
-  3: [['300 Fifth Avenue','New York','NY'],['3500 Peachtree Rd NE','Atlanta','GA'],['321 Digital Court','Raleigh','NC'],['3800 Lakeside Drive','Minneapolis','MN'],['35 Gateway Center','Pittsburgh','PA']],
-  4: [['400 Technology Park','Boston','MA'],['4120 Wilshire Blvd','Los Angeles','CA'],['44 Wall Street','New York','NY'],['4250 Executive Drive','San Diego','CA'],['400 Spectrum Center','Irvine','CA']],
-  5: [['500 Oracle Parkway','Redwood City','CA'],['555 Mission Street','San Francisco','CA'],['5200 Lankershim Blvd','North Hollywood','CA'],['51 Commerce Square','Philadelphia','PA'],['5000 Riverside Drive','Irving','TX']],
-  6: [['600 N Michigan Avenue','Chicago','IL'],['6400 Heritage Drive','Plano','TX'],['64 Spear Street','San Francisco','CA'],['6300 Democracy Blvd','Bethesda','MD'],['675 Ponce De Leon Ave','Atlanta','GA']],
-  7: [['7 World Trade Center','New York','NY'],['700 Universe Blvd','Juno Beach','FL'],['7555 Colshire Drive','McLean','VA'],['7900 Westpark Drive','McLean','VA'],['711 Fifth Avenue','New York','NY']],
-  8: [['8 Spruce Street','New York','NY'],['800 N Brand Blvd','Glendale','CA'],['8020 Towers Crescent Dr','Vienna','VA'],['830 N Michigan Ave','Chicago','IL'],['8560 King George Drive','Dallas','TX']],
-  9: [['9 West 57th Street','New York','NY'],['900 Corporate Drive','Troy','MI'],['9800 Mount Pyramid Ct','Englewood','CO'],['99 High Street','Boston','MA'],['9400 Prototype Court','San Diego','CA']],
+  1: [['100 Main Street', 'San Francisco', 'CA'], ['1250 Innovation Drive', 'Austin', 'TX'], ['175 Market Plaza', 'Chicago', 'IL'], ['1 Civic Center Way', 'Denver', 'CO'], ['1800 Pacific Avenue', 'Seattle', 'WA']],
+  2: [['200 Broad Street', 'New York', 'NY'], ['2401 Riverside Boulevard', 'Portland', 'OR'], ['29 Commerce Lane', 'Nashville', 'TN'], ['2100 Harbor Way', 'Miami', 'FL'], ['250 University Ave', 'Palo Alto', 'CA']],
+  3: [['300 Fifth Avenue', 'New York', 'NY'], ['3500 Peachtree Rd NE', 'Atlanta', 'GA'], ['321 Digital Court', 'Raleigh', 'NC'], ['3800 Lakeside Drive', 'Minneapolis', 'MN'], ['35 Gateway Center', 'Pittsburgh', 'PA']],
+  4: [['400 Technology Park', 'Boston', 'MA'], ['4120 Wilshire Blvd', 'Los Angeles', 'CA'], ['44 Wall Street', 'New York', 'NY'], ['4250 Executive Drive', 'San Diego', 'CA'], ['400 Spectrum Center', 'Irvine', 'CA']],
+  5: [['500 Oracle Parkway', 'Redwood City', 'CA'], ['555 Mission Street', 'San Francisco', 'CA'], ['5200 Lankershim Blvd', 'North Hollywood', 'CA'], ['51 Commerce Square', 'Philadelphia', 'PA'], ['5000 Riverside Drive', 'Irving', 'TX']],
+  6: [['600 N Michigan Avenue', 'Chicago', 'IL'], ['6400 Heritage Drive', 'Plano', 'TX'], ['64 Spear Street', 'San Francisco', 'CA'], ['6300 Democracy Blvd', 'Bethesda', 'MD'], ['675 Ponce De Leon Ave', 'Atlanta', 'GA']],
+  7: [['7 World Trade Center', 'New York', 'NY'], ['700 Universe Blvd', 'Juno Beach', 'FL'], ['7555 Colshire Drive', 'McLean', 'VA'], ['7900 Westpark Drive', 'McLean', 'VA'], ['711 Fifth Avenue', 'New York', 'NY']],
+  8: [['8 Spruce Street', 'New York', 'NY'], ['800 N Brand Blvd', 'Glendale', 'CA'], ['8020 Towers Crescent Dr', 'Vienna', 'VA'], ['830 N Michigan Ave', 'Chicago', 'IL'], ['8560 King George Drive', 'Dallas', 'TX']],
+  9: [['9 West 57th Street', 'New York', 'NY'], ['900 Corporate Drive', 'Troy', 'MI'], ['9800 Mount Pyramid Ct', 'Englewood', 'CO'], ['99 High Street', 'Boston', 'MA'], ['9400 Prototype Court', 'San Diego', 'CA']],
 };
 
 // ─── SC data fetcher ──────────────────────────────────────────────────────────
@@ -63,8 +64,8 @@ async function fetchAddresses(digit) {
   const result = [];
   for (let i = 1; i <= 5; i++) {
     const street = doc[`suggestion_${i}`];
-    const city   = doc[`city_${i}`];
-    const state  = doc[`state_${i}`];
+    const city = doc[`city_${i}`];
+    const state = doc[`state_${i}`];
     if (street && city && state) result.push([street, city, state]);
   }
   return result.length ? result : ADDRESS_FALLBACK[digit] || [];
@@ -155,9 +156,11 @@ function buildAddressTypeahead(container) {
     confirmed.classList.add('active');
 
     // Publish to page
-    window.nexusSession = { ...(window.nexusSession || {}), address: street, city, state };
+    window.nexusSession = {
+      ...(window.nexusSession || {}), address: street, city, state,
+    };
     document.dispatchEvent(
-      new CustomEvent('nexus:address-confirmed', { detail: { address: street, city, state }, bubbles: true })
+      new CustomEvent('nexus:address-confirmed', { detail: { address: street, city, state }, bubbles: true }),
     );
   }
 
@@ -200,11 +203,11 @@ function buildAddressTypeahead(container) {
 function buildTierCard(product, billing, config, onSelect) {
   const card = document.createElement('div');
   card.className = `nexus-tier-card${product.is_recommended === 'true' ? ' recommended' : ''}`;
-  card.dataset.tier        = product.tier;
+  card.dataset.tier = product.tier;
   card.dataset.priceMonthly = product.price_monthly;
-  card.dataset.priceAnnual  = product.price_annual;
-  card.dataset.commerceId   = product.commerce_product_id;
-  card.dataset.sku          = product.sku;
+  card.dataset.priceAnnual = product.price_annual;
+  card.dataset.commerceId = product.commerce_product_id;
+  card.dataset.sku = product.sku;
 
   if (product.is_recommended === 'true') {
     const badge = document.createElement('span');
@@ -225,7 +228,7 @@ function buildTierCard(product, billing, config, onSelect) {
   const priceAmt = document.createElement('span');
   priceAmt.className = 'nexus-price-amount';
   priceAmt.dataset.monthly = `$${product.price_monthly}`;
-  priceAmt.dataset.annual  = `$${product.price_annual}`;
+  priceAmt.dataset.annual = `$${product.price_annual}`;
   priceAmt.textContent = billing === 'annual' ? `$${product.price_annual}` : `$${product.price_monthly}`;
   const pricePeriod = document.createElement('span');
   pricePeriod.className = 'nexus-price-period';
@@ -234,7 +237,7 @@ function buildTierCard(product, billing, config, onSelect) {
 
   const desc = document.createElement('p');
   desc.className = 'nexus-tier-description';
-  desc.dataset.default      = product.description_default;
+  desc.dataset.default = product.description_default;
   desc.dataset.personalized = product.description_personalized;
   desc.textContent = product.description_default;
 
@@ -267,11 +270,11 @@ function buildAddonCard(addon, onChange) {
   const cb = document.createElement('input');
   cb.type = 'checkbox';
   cb.className = 'nexus-addon-check';
-  cb.dataset.addonId       = addon.addon_id;
-  cb.dataset.name          = addon.addon_name;
-  cb.dataset.priceMonthly  = addon.addon_price_monthly;
-  cb.dataset.priceAnnual   = addon.addon_price_annual;
-  cb.dataset.commerceId    = addon.commerce_addon_id;
+  cb.dataset.addonId = addon.addon_id;
+  cb.dataset.name = addon.addon_name;
+  cb.dataset.priceMonthly = addon.addon_price_monthly;
+  cb.dataset.priceAnnual = addon.addon_price_annual;
+  cb.dataset.commerceId = addon.commerce_addon_id;
   cb.setAttribute('aria-label', `Add ${addon.addon_name}`);
   cb.addEventListener('change', onChange);
 
@@ -288,7 +291,7 @@ function buildAddonCard(addon, onChange) {
   const price = document.createElement('span');
   price.className = 'nexus-addon-price';
   price.dataset.monthly = `+$${addon.addon_price_monthly}/mo`;
-  price.dataset.annual  = `+$${addon.addon_price_annual}/mo`;
+  price.dataset.annual = `+$${addon.addon_price_annual}/mo`;
   price.textContent = `+$${addon.addon_price_monthly}/mo`;
 
   label.append(cb, icon, name, desc, price);
@@ -322,13 +325,13 @@ function buildCartSummary(container, config) {
         billing === 'annual'
           ? selectedCard.dataset.priceAnnual
           : selectedCard.dataset.priceMonthly,
-        10
+        10,
       );
 
       const checkedAddons = [...addonCbs]
         .filter((c) => c.checked)
         .map((c) => ({
-          name:  c.dataset.name,
+          name: c.dataset.name,
           price: parseInt(billing === 'annual' ? c.dataset.priceAnnual : c.dataset.priceMonthly, 10),
           commerceId: c.dataset.commerceId,
         }));
@@ -381,15 +384,19 @@ function buildCartSummary(container, config) {
         //   });
         // ──────────────────────────────────────────────────────────────────
         const lineItems = [
-          { id: selectedCard.dataset.commerceId, sku: selectedCard.dataset.sku, name: tierName, price: base },
+          {
+            id: selectedCard.dataset.commerceId, sku: selectedCard.dataset.sku, name: tierName, price: base,
+          },
           ...checkedAddons.map((a) => ({ id: a.commerceId, name: a.name, price: a.price })),
         ];
         // eslint-disable-next-line no-console
-        console.info('[nexus-storefront] Checkout payload:', { lineItems, billing, address: window.nexusSession, total });
+        console.info('[nexus-storefront] Checkout payload:', {
+          lineItems, billing, address: window.nexusSession, total,
+        });
         // Demo feedback — replace with actual redirect / modal
         // eslint-disable-next-line no-alert
         alert(
-          `Checkout ready!\n\nTier: ${tierName}\nAdd-ons: ${checkedAddons.map((a) => a.name).join(', ') || 'none'}\nTotal: $${total}/mo\nBilling: ${billing}\n\nSet commerce_api_endpoint in /demo/data/storefront-config to wire a live backend.`
+          `Checkout ready!\n\nTier: ${tierName}\nAdd-ons: ${checkedAddons.map((a) => a.name).join(', ') || 'none'}\nTotal: $${total}/mo\nBilling: ${billing}\n\nSet commerce_api_endpoint in /demo/data/storefront-config to wire a live backend.`,
         );
       });
 
@@ -402,20 +409,19 @@ function buildCartSummary(container, config) {
 
 export default async function decorate(block) {
   // ── 1. Load all SC data in parallel ────────────────────────────────────────
-  const [config, starter, professional, enterprise, analytics, support, cdn, commerceSync] =
-    await Promise.all([
-      fetchSCDoc('/demo/data/storefront-config'),
-      fetchSCDoc('/demo/data/product-starter'),
-      fetchSCDoc('/demo/data/product-professional'),
-      fetchSCDoc('/demo/data/product-enterprise'),
-      fetchSCDoc('/demo/data/addon-analytics'),
-      fetchSCDoc('/demo/data/addon-support'),
-      fetchSCDoc('/demo/data/addon-cdn'),
-      fetchSCDoc('/demo/data/addon-commerce-sync'),
-    ]);
+  const [config, starter, professional, enterprise, analytics, support, cdn, commerceSync] = await Promise.all([
+    fetchSCDoc('/demo/data/storefront-config'),
+    fetchSCDoc('/demo/data/product-starter'),
+    fetchSCDoc('/demo/data/product-professional'),
+    fetchSCDoc('/demo/data/product-enterprise'),
+    fetchSCDoc('/demo/data/addon-analytics'),
+    fetchSCDoc('/demo/data/addon-support'),
+    fetchSCDoc('/demo/data/addon-cdn'),
+    fetchSCDoc('/demo/data/addon-commerce-sync'),
+  ]);
 
   const products = [starter, professional, enterprise];
-  const addons   = [analytics, support, cdn, commerceSync];
+  const addons = [analytics, support, cdn, commerceSync];
 
   // ── 2. Clear block placeholder content from DA ───────────────────────────
   block.innerHTML = '';
