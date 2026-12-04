@@ -1,0 +1,114 @@
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.nexus-storefront { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+
+/* ── Address typeahead ───────────────────────────────────────────────────── */
+.nexus-address-wrap { position: relative; max-width: 480px; margin: 1rem 0; }
+.nexus-address-wrap input {
+  width: 100%; padding: .75rem 1rem; font-size: 1rem;
+  border: 2px solid #d1d5db; border-radius: 8px; outline: none;
+}
+.nexus-address-wrap input:focus { border-color: #2563eb; }
+.nexus-address-wrap ul {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
+  background: #fff; border: 1px solid #d1d5db; border-top: none;
+  border-radius: 0 0 8px 8px; list-style: none; margin: 0; padding: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.nexus-address-wrap ul[hidden] { display: none; }
+.nexus-address-wrap ul li { padding: .6rem 1rem; cursor: pointer; font-size: .9rem; }
+.nexus-address-wrap ul li:hover,
+.nexus-address-wrap ul li:focus { background: #eff6ff; outline: none; }
+.nexus-address-confirmed { font-size: .875rem; color: #16a34a; min-height: 1.5em; margin-top: .5rem; }
+
+/* ── Billing toggle ──────────────────────────────────────────────────────── */
+.nexus-billing-toggle-section { display: flex; gap: .5rem; margin: 2rem 0 1rem; }
+.nexus-billing-btn {
+  padding: .5rem 1.25rem; border-radius: 999px; border: 2px solid #d1d5db;
+  background: #fff; cursor: pointer; font-size: .9rem; font-weight: 500;
+}
+.nexus-billing-btn.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+.nexus-billing-btn em { font-size: .75rem; font-style: normal; opacity: .85; margin-left: .4rem; }
+
+/* ── Tier cards grid ─────────────────────────────────────────────────────── */
+.nexus-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; margin: 2rem 0;
+}
+.nexus-tier-card {
+  position: relative; border: 2px solid #e5e7eb; border-radius: 16px;
+  padding: 2rem 1.5rem; background: #fff; transition: box-shadow .2s, border-color .2s;
+}
+.nexus-tier-card:hover  { box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.nexus-tier-card.selected { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.2); }
+.nexus-tier-card.recommended { border-color: #1e3a5f; }
+.nexus-recommended-badge {
+  position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  background: #1e3a5f; color: #fff; font-size: .75rem; font-weight: 600;
+  padding: .25rem .75rem; border-radius: 0 0 8px 8px; white-space: nowrap;
+}
+.nexus-tier-price { margin: 1rem 0; }
+.nexus-price-amount { font-size: 2.5rem; font-weight: 800; color: #111; }
+.nexus-price-period { font-size: 1rem; color: #6b7280; margin-left: .25rem; }
+.nexus-tier-features { list-style: none; padding: 0; margin: 1rem 0; }
+.nexus-tier-features li { padding: .3rem 0; font-size: .9rem; color: #374151; }
+.nexus-tier-cta {
+  width: 100%; padding: .75rem; border-radius: 8px; border: none;
+  background: #2563eb; color: #fff; font-size: 1rem; font-weight: 600;
+  cursor: pointer; margin-top: 1rem; transition: background .15s;
+}
+.nexus-tier-cta:hover { background: #1d4ed8; }
+.nexus-tier-card.recommended .nexus-tier-cta { background: #1e3a5f; }
+.nexus-tier-card.recommended .nexus-tier-cta:hover { background: #162d4a; }
+
+/* ── Add-ons ─────────────────────────────────────────────────────────────── */
+.nexus-addons-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.nexus-addon-card {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto;
+  gap: .25rem .75rem; align-items: start;
+  border: 2px solid #e5e7eb; border-radius: 12px; padding: 1rem;
+  cursor: pointer; transition: border-color .15s;
+}
+.nexus-addon-card:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
+.nexus-addon-card input { grid-row: 1; grid-column: 1; margin-top: .2rem; width: 18px; height: 18px; cursor: pointer; }
+.nexus-addon-icon { grid-row: 1; grid-column: 1; display: none; } /* icon shown via strong prefix */
+.nexus-addon-card strong { grid-row: 1; grid-column: 2; font-size: .95rem; }
+.nexus-addon-card p { grid-row: 2; grid-column: 2; font-size: .825rem; color: #6b7280; margin: 0; }
+.nexus-addon-price { grid-row: 3; grid-column: 2; font-size: .875rem; font-weight: 600; color: #2563eb; }
+
+/* ── Cart summary ────────────────────────────────────────────────────────── */
+.nexus-cart-summary {
+  border: 2px solid #e5e7eb; border-radius: 16px; padding: 1.5rem;
+  max-width: 480px; margin: 1rem 0;
+}
+.nexus-cart-line-items { list-style: none; padding: 0; margin: 0 0 1rem; }
+.nexus-cart-line-items li {
+  display: flex; justify-content: space-between;
+  padding: .4rem 0; border-bottom: 1px solid #f3f4f6; font-size: .9rem;
+}
+.nexus-cart-total {
+  display: flex; justify-content: space-between;
+  font-size: 1.1rem; padding: .75rem 0; border-top: 2px solid #111; margin-top: .5rem;
+}
+.nexus-checkout-cta {
+  width: 100%; padding: 1rem; border-radius: 8px; border: none;
+  background: #16a34a; color: #fff; font-size: 1rem; font-weight: 700;
+  cursor: pointer; margin-top: 1rem; transition: background .15s;
+}
+.nexus-checkout-cta:hover { background: #15803d; }
+
+/* ── Trust badges ────────────────────────────────────────────────────────── */
+.nexus-trust-badges { display: flex; flex-wrap: wrap; gap: 1rem; margin: 2rem 0; }
+.nexus-trust-badge {
+  font-size: .85rem; color: #374151; background: #f9fafb;
+  border: 1px solid #e5e7eb; border-radius: 999px; padding: .4rem 1rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nexus-tiers-grid { grid-template-columns: 1fr; }
+  .nexus-addons-grid { grid-template-columns: 1fr; }
+}
