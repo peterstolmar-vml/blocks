@@ -1,5 +1,33 @@
 /* stylelint-disable declaration-block-single-line-max-declarations, no-descending-specificity */
 
+// Add fixes for dark hero here to scope to storefront pages
+/* ── Demo hero — ensure all text is white on dark/image background ────────── */
+.hero.dark h1 {
+  color: #fff;
+}
+
+.hero.dark p {
+  color: rgba(255 255 255 / 90%);
+}
+
+.hero.dark a {
+  color: rgba(255 255 255 / 80%);
+}
+
+.hero.dark a strong {
+  display: inline-block;
+  background: #2563eb;
+  color: #fff;
+  padding: .6rem 1.4rem;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.hero.dark a strong:hover {
+  background: #1d4ed8;
+}
+
+// Actual Storefront styles
 .nexus-tier-card.recommended { border-color: #1e3a5f; }
 
 .nexus-tier-card.recommended .nexus-tier-cta {
