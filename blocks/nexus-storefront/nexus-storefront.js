@@ -16,9 +16,9 @@
  *   /demo/data/addresses-{1-9}.json
  */
 
-// ─── Address data (loaded from SC or fallback) ───────────────────────────────
+// ─── Shared exports (imported by other nexus blocks) ─────────────────────────
 
-const ADDRESS_FALLBACK = {
+export const ADDRESS_FALLBACK = {
   1: [['100 Main Street', 'San Francisco', 'CA'], ['1250 Innovation Drive', 'Austin', 'TX'], ['175 Market Plaza', 'Chicago', 'IL'], ['1 Civic Center Way', 'Denver', 'CO'], ['1800 Pacific Avenue', 'Seattle', 'WA']],
   2: [['200 Broad Street', 'New York', 'NY'], ['2401 Riverside Boulevard', 'Portland', 'OR'], ['29 Commerce Lane', 'Nashville', 'TN'], ['2100 Harbor Way', 'Miami', 'FL'], ['250 University Ave', 'Palo Alto', 'CA']],
   3: [['300 Fifth Avenue', 'New York', 'NY'], ['3500 Peachtree Rd NE', 'Atlanta', 'GA'], ['321 Digital Court', 'Raleigh', 'NC'], ['3800 Lakeside Drive', 'Minneapolis', 'MN'], ['35 Gateway Center', 'Pittsburgh', 'PA']],
@@ -30,21 +30,17 @@ const ADDRESS_FALLBACK = {
   9: [['9 West 57th Street', 'New York', 'NY'], ['900 Corporate Drive', 'Troy', 'MI'], ['9800 Mount Pyramid Ct', 'Englewood', 'CO'], ['99 High Street', 'Boston', 'MA'], ['9400 Prototype Court', 'San Diego', 'CA']],
 };
 
-// ─── SC data fetcher ──────────────────────────────────────────────────────────
-
 /**
  * Fetch a Structured Content document as a plain key→value object.
- * EDS exposes SC docs at /{path}.json with a {data:[{name,value}]} shape
- * when the doc uses the da-form / SC block serialization.
- * Falls back gracefully to {} on any error.
+ * EDS exposes SC docs at /{path}.json with shape { data: [{name, value}] }.
+ * @param {string} path
+ * @returns {Promise<Record<string, string>>}
  */
-async function fetchSCDoc(path) {
+export async function fetchSCDoc(path) {
   try {
     const res = await fetch(`${path}.json`);
     if (!res.ok) return {};
     const json = await res.json();
-    // SC docs serialized by da-sc come back as { data: [{name, value}, ...] }
-    // Handle both that shape and a flat object (future-proofing)
     if (Array.isArray(json?.data)) {
       return Object.fromEntries(json.data.map(({ name, value }) => [name, value]));
     }
@@ -55,14 +51,15 @@ async function fetchSCDoc(path) {
 }
 
 /**
- * Fetch address suggestions for a starting digit from SC.
- * Returns array of [street, city, state] tuples.
+ * Fetch address suggestions for a starting digit.
+ * @param {number|string} digit
+ * @returns {Promise<string[][]>}
  */
-async function fetchAddresses(digit) {
+export async function fetchAddresses(digit) {
   const doc = await fetchSCDoc(`/demo/data/addresses-${digit}`);
   if (!doc.digit) return ADDRESS_FALLBACK[digit] || [];
   const result = [];
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 5; i += 1) {
     const street = doc[`suggestion_${i}`];
     const city = doc[`city_${i}`];
     const state = doc[`state_${i}`];
@@ -71,46 +68,12 @@ async function fetchAddresses(digit) {
   return result.length ? result : ADDRESS_FALLBACK[digit] || [];
 }
 
-// ─── Price API hook ───────────────────────────────────────────────────────────
-
 /**
- * Fetch a live price for a product.
- * When price_lookup_enabled = "true" in storefront-config and
- * commerce_api_endpoint is set, calls the endpoint.
- * Returns null to signal "use authored price".
- *
- * To wire Adobe Commerce Optimizer:
- *   endpoint: https://your-acm-endpoint/graphql
- *   Add ACO GraphQL price query here, map commerceProductId → ACO SKU.
- *
- * To wire Shopify Storefront API:
- *   endpoint: https://your-store.myshopify.com/api/2024-01/graphql.json
- *   Add Shopify storefront price query here.
- *
- * To wire a custom API:
- *   endpoint: /api/prices (or any URL)
- *   It should accept ?id=<commerceProductId>&billing=<monthly|annual>
- *   and return { price: "99", currency: "$" }
+ * Inject a typeahead address input into container.
+ * Dispatches 'nexus:address-confirmed' on the document on selection.
+ * @param {HTMLElement} container
  */
-async function fetchLivePrice(commerceProductId, billing, config) {
-  if (config.price_lookup_enabled !== 'true') return null;
-  const endpoint = config.commerce_api_endpoint;
-  if (!endpoint) return null;
-  try {
-    const url = `${endpoint}?id=${encodeURIComponent(commerceProductId)}&billing=${billing}`;
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return null;
-    const json = await res.json();
-    // Expected shape: { price: "79", currency: "$" }
-    return json.price ? json : null;
-  } catch {
-    return null;
-  }
-}
-
-// ─── Address typeahead ────────────────────────────────────────────────────────
-
-function buildAddressTypeahead(container) {
+export function buildAddressTypeahead(container) {
   const wrap = document.createElement('div');
   wrap.className = 'nexus-address-wrap';
 
@@ -127,6 +90,7 @@ function buildAddressTypeahead(container) {
   const list = document.createElement('ul');
   list.id = 'nexus-suggestions-list';
   list.setAttribute('role', 'listbox');
+  list.hidden = true;
 
   const confirmed = document.createElement('p');
   confirmed.className = 'nexus-address-confirmed';
@@ -135,13 +99,7 @@ function buildAddressTypeahead(container) {
   wrap.append(input, list, confirmed);
   container.append(wrap);
 
-  // Cache fetched digit buckets so we only fetch each once
   const cache = {};
-
-  async function getSuggestions(digit) {
-    if (!cache[digit]) cache[digit] = await fetchAddresses(digit);
-    return cache[digit];
-  }
 
   function closeSuggestions() {
     list.innerHTML = '';
@@ -154,14 +112,13 @@ function buildAddressTypeahead(container) {
     closeSuggestions();
     confirmed.textContent = `✅ Address confirmed: ${street}, ${city}, ${state}`;
     confirmed.classList.add('active');
-
-    // Publish to page
     window.nexusSession = {
       ...(window.nexusSession || {}), address: street, city, state,
     };
-    document.dispatchEvent(
-      new CustomEvent('nexus:address-confirmed', { detail: { address: street, city, state }, bubbles: true }),
-    );
+    document.dispatchEvent(new CustomEvent('nexus:address-confirmed', {
+      detail: { address: street, city, state },
+      bubbles: true,
+    }));
   }
 
   input.addEventListener('input', async () => {
@@ -169,24 +126,23 @@ function buildAddressTypeahead(container) {
     list.innerHTML = '';
     list.hidden = true;
     if (!val) return;
-
     const digit = val[0];
     if (!/[1-9]/.test(digit)) return;
-
-    const suggestions = await getSuggestions(digit);
+    if (!cache[digit]) cache[digit] = await fetchAddresses(digit);
+    const suggestions = cache[digit];
     const filtered = suggestions.filter(([s]) => s.toLowerCase().startsWith(val.toLowerCase()));
     const display = filtered.length ? filtered : suggestions;
-
     display.forEach((s) => {
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.setAttribute('tabindex', '0');
       li.textContent = `${s[0]}, ${s[1]}, ${s[2]}`;
       li.addEventListener('mousedown', (e) => { e.preventDefault(); selectAddress(s); });
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') selectAddress(s); });
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') selectAddress(s);
+      });
       list.appendChild(li);
     });
-
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
   });
@@ -194,8 +150,29 @@ function buildAddressTypeahead(container) {
   document.addEventListener('click', (e) => {
     if (!wrap.contains(e.target)) closeSuggestions();
   });
+}
 
-  return { input, confirmed };
+/**
+ * Fetch a live price from the configured commerce API endpoint.
+ * Returns null to signal "use authored price".
+ * @param {string} commerceProductId
+ * @param {string} billing  'monthly' | 'annual'
+ * @param {Record<string,string>} config
+ * @returns {Promise<{price:string,currency:string}|null>}
+ */
+export async function fetchLivePrice(commerceProductId, billing, config) {
+  if (config.price_lookup_enabled !== 'true') return null;
+  const endpoint = config.commerce_api_endpoint;
+  if (!endpoint) return null;
+  try {
+    const url = `${endpoint}?id=${encodeURIComponent(commerceProductId)}&billing=${billing}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.price ? json : null;
+  } catch {
+    return null;
+  }
 }
 
 // ─── Tier cards ───────────────────────────────────────────────────────────────

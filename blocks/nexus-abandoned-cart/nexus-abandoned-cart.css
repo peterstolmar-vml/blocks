@@ -1,0 +1,222 @@
+.nexus-abandoned-cart {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.nexus-idle-badge {
+  display: inline-block;
+  background: #fef3c7;
+  color: #92400e;
+  padding: .4rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .9rem;
+  margin-bottom: 1rem;
+}
+
+.nexus-snapshot-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.5rem;
+  max-width: 520px;
+  margin: 1rem 0;
+}
+
+.nexus-snapshot-items {
+  list-style: none;
+  padding: 0;
+}
+
+.nexus-snapshot-items li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: .9rem;
+}
+
+.nexus-tier-badge {
+  font-size: .7rem;
+  font-weight: 700;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.nexus-tier-badge.professional {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.nexus-tier-badge.starter {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.nexus-tier-badge.enterprise {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.nexus-addon-badge {
+  font-size: .7rem;
+  background: #f3f4f6;
+  color: #374151;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.nexus-snapshot-price {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.nexus-snapshot-total {
+  display: flex;
+  justify-content: space-between;
+  padding: .6rem 0;
+  font-size: .9rem;
+  border-top: 1px solid #e5e7eb;
+  margin-top: .5rem;
+}
+
+.nexus-snapshot-address {
+  display: flex;
+  justify-content: space-between;
+  padding: .6rem 0;
+  font-size: .9rem;
+  border-top: 1px solid #e5e7eb;
+  margin-top: .5rem;
+}
+
+.nexus-recovery-offer {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 2.5rem;
+  margin: 2rem 0;
+}
+
+.nexus-recovery-offer h2,
+.nexus-recovery-offer h3 {
+  color: #fff;
+}
+
+.nexus-discount-badge-large {
+  display: inline-block;
+  background: #fbbf24;
+  color: #111;
+  font-size: 1.5rem;
+  font-weight: 900;
+  padding: .5rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.nexus-recovery-breakdown {
+  background: rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.nexus-recovery-breakdown ul {
+  list-style: none;
+  padding: 0;
+}
+
+.nexus-recovery-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  padding: .4rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 15%);
+  font-size: .9rem;
+}
+
+.nexus-recovery-total {
+  display: flex;
+  justify-content: space-between;
+  padding: .6rem 0;
+  font-size: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 30%);
+  margin-top: .5rem;
+}
+
+.nexus-recovery-savings {
+  display: flex;
+  justify-content: space-between;
+  padding: .6rem 0;
+  font-size: 1rem;
+}
+
+.nexus-countdown {
+  font-size: 1.1rem;
+  margin: 1.25rem 0;
+  opacity: .9;
+}
+
+.nexus-recovery-cta {
+  display: inline-block;
+  background: #fbbf24;
+  color: #111;
+  padding: .85rem 2rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  margin-right: 1rem;
+  margin-top: .5rem;
+}
+
+.nexus-recovery-cta:hover {
+  background: #f59e0b;
+}
+
+.nexus-cta-secondary {
+  color: rgb(255 255 255 / 85%);
+  text-decoration: underline;
+  font-size: .9rem;
+}
+
+.nexus-abandoned-features {
+  margin: 2rem 0;
+}
+
+.nexus-features-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+}
+
+.nexus-features-grid li {
+  padding: .4rem 0;
+  font-size: .9rem;
+}
+
+.nexus-stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.nexus-stat {
+  text-align: center;
+}
+
+.nexus-stat-number {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e3a5f;
+}
+
+.nexus-stat-label {
+  font-size: .85rem;
+  color: #6b7280;
+}

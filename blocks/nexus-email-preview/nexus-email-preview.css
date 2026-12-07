@@ -1,0 +1,157 @@
+.nexus-email-preview {
+  max-width: 680px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: Georgia, serif;
+}
+
+.nexus-email-chrome {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px 12px 0 0;
+  padding: 1rem 1.5rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-chrome-bar dl {
+  margin: .5rem 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .2rem .75rem;
+  font-size: .85rem;
+}
+
+.nexus-chrome-bar dt {
+  font-weight: 600;
+  color: #64748b;
+}
+
+.nexus-email-body {
+  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: #fff;
+  padding: 2.5rem 2rem;
+}
+
+.nexus-email-brand {
+  font-size: .8rem;
+  font-weight: 900;
+  letter-spacing: .15em;
+  color: #1e3a5f;
+  margin-bottom: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-greeting {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-hero {
+  border-left: 4px solid #2563eb;
+  padding-left: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.nexus-email-hero h1 {
+  font-size: 1.75rem;
+  color: #111;
+  margin-bottom: .5rem;
+}
+
+.nexus-email-discount-badge {
+  display: inline-block;
+  background: #fbbf24;
+  color: #111;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: .4rem 1.25rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-personalization {
+  background: #eff6ff;
+  border-radius: 8px;
+  padding: .85rem 1rem;
+  margin: 1rem 0;
+  font-size: .9rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-product-highlight {
+  margin: 1.5rem 0;
+}
+
+.nexus-email-product-highlight h2 {
+  font-size: 1.1rem;
+  margin-bottom: .5rem;
+}
+
+.nexus-email-cart-row {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  margin: .5rem 0;
+  font-size: .875rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-cta-block {
+  margin: 1.75rem 0;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nexus-email-cta-primary {
+  background: #2563eb;
+  color: #fff;
+  padding: .85rem 1.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-cta-primary:hover {
+  background: #1d4ed8;
+}
+
+.nexus-email-cta-secondary {
+  color: #2563eb;
+  font-size: .9rem;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-social-proof {
+  text-align: center;
+  margin: 2rem 0;
+}
+
+.nexus-email-stat-num {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e3a5f;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-stat-label {
+  font-size: .85rem;
+  color: #6b7280;
+  font-family: system-ui, sans-serif;
+}
+
+.nexus-email-footer {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  font-size: .8rem;
+  color: #9ca3af;
+  font-family: system-ui, sans-serif;
+}
