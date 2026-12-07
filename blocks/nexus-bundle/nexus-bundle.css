@@ -98,7 +98,7 @@
 
 .nexus-bundle-cta {
   background: #2563eb;
-  color: #fff;
+  color: #fff !important;
   padding: .65rem 1.25rem;
   border-radius: 8px;
   font-weight: 600;
