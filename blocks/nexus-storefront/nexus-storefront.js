@@ -4,16 +4,16 @@
  * Reads tier/addon/config data from SC JSON endpoints,
  * builds the full interactive checkout UI.
  *
- * SC endpoints (EDS auto-generates ?sheet=data JSON for SC docs):
- *   /demo/data/storefront-config.json
- *   /demo/data/product-starter.json
- *   /demo/data/product-professional.json
- *   /demo/data/product-enterprise.json
- *   /demo/data/addon-analytics.json
- *   /demo/data/addon-support.json
- *   /demo/data/addon-cdn.json
- *   /demo/data/addon-commerce-sync.json
- *   /demo/data/addresses-{1-9}.json
+ * SC endpoints:
+ *   /demo/data/storefront-config
+ *   /demo/data/product-starter
+ *   /demo/data/product-professional
+ *   /demo/data/product-enterprise
+ *   /demo/data/addon-analytics
+ *   /demo/data/addon-support
+ *   /demo/data/addon-cdn
+ *   /demo/data/addon-commerce-sync
+ *   /demo/data/addresses-{1-9}
  */
 
 // ─── Shared exports (imported by other nexus blocks) ─────────────────────────
@@ -31,20 +31,42 @@ export const ADDRESS_FALLBACK = {
 };
 
 /**
- * Fetch a Structured Content document as a plain key→value object.
- * EDS exposes SC docs at /{path}.json with shape { data: [{name, value}] }.
- * @param {string} path
+ * Fetch a DA Structured Content document as a plain key→value object.
+ *
+ * DA SC docs are serialized as da-form blocks, not EDS spreadsheets.
+ * The .json endpoint does NOT work for them. Instead we fetch the HTML
+ * and parse the two-column div rows: left div = field name (h3), right div = value (p).
+ *
+ * @param {string} path  e.g. '/demo/data/product-professional'
  * @returns {Promise<Record<string, string>>}
  */
 export async function fetchSCDoc(path) {
   try {
-    const res = await fetch(`${path}.json`);
+    const res = await fetch(path);
     if (!res.ok) return {};
-    const json = await res.json();
-    if (Array.isArray(json?.data)) {
-      return Object.fromEntries(json.data.map(({ name, value }) => [name, value]));
-    }
-    return json;
+    const html = await res.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
+    // Find the schema-named block div (e.g. .product-catalog, .storefront-config)
+    // It contains rows of: <div><div><h3>field_name</h3></div><div><p>value</p></div></div>
+    const result = {};
+
+    // Parse both the da-form metadata block and the schema data block
+    doc.querySelectorAll('.da-form > div, [class] > div').forEach((row) => {
+      const cols = row.children;
+      if (cols.length !== 2) return;
+      const keyEl = cols[0].querySelector('h3');
+      const valEl = cols[1].querySelector('p') || cols[1];
+      if (!keyEl) return;
+      const key = keyEl.textContent.trim();
+      const val = valEl.textContent.trim();
+      if (key && key !== 'x-schema-name' && key !== 'title') {
+        result[key] = val;
+      }
+    });
+
+    return result;
   } catch {
     return {};
   }
