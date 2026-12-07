@@ -1,31 +1,5 @@
 /* stylelint-disable declaration-block-single-line-max-declarations, no-descending-specificity */
 
-/* ── Demo hero — ensure all text is white on dark/image background ────────── */
-.hero.dark h1 {
-  color: #fff;
-}
-
-.hero.dark p {
-  color: rgb(255 255 255 / 90%);
-}
-
-.hero.dark a {
-  color: rgb(255 255 255 / 80%);
-}
-
-.hero.dark a strong {
-  display: inline-block;
-  background: #2563eb;
-  color: #fff;
-  padding: .6rem 1.4rem;
-  border-radius: 8px;
-  text-decoration: none;
-}
-
-.hero.dark a strong:hover {
-  background: #1d4ed8;
-}
-
 .nexus-tier-card.recommended { border-color: #1e3a5f; }
 
 .nexus-tier-card.recommended .nexus-tier-cta {
@@ -359,4 +333,139 @@
 @media (width <= 768px) {
   .nexus-tiers-grid { grid-template-columns: 1fr; }
   .nexus-addons-grid { grid-template-columns: 1fr; }
+}
+
+.hero.dark {
+  position: relative;
+  min-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 5rem 2rem;
+}
+
+.hero.dark picture,
+.hero.dark img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.hero.dark > div {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero.dark > div > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hero.dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 52%);
+  z-index: 0;
+}
+
+.hero.dark h1 {
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.15;
+  margin: 0;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 40%);
+}
+
+.hero.dark p {
+  color: rgb(255 255 255 / 90%);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  max-width: 600px;
+  margin: 0;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+
+/* Button row — the <p> containing both CTAs */
+.hero.dark p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  justify-content: center;
+  margin-top: .5rem;
+}
+
+/* Strip default link styling inside CTA row */
+.hero.dark p:last-child a {
+  text-decoration: none;
+}
+
+/* Primary CTA — first link in the last p */
+.hero.dark p:last-child a:first-child {
+  display: inline-block;
+  background: #2563eb;
+  color: #fff;
+  padding: .8rem 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: background .15s;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+}
+
+.hero.dark p:last-child a:first-child:hover {
+  background: #1d4ed8;
+}
+
+/* Secondary CTA — second link in the last p */
+.hero.dark p:last-child a:last-child {
+  display: inline-block;
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+  padding: .8rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  border: 2px solid rgb(255 255 255 / 60%);
+  transition: background .15s, border-color .15s;
+  backdrop-filter: blur(4px);
+}
+
+.hero.dark p:last-child a:last-child:hover {
+  background: rgb(255 255 255 / 25%);
+  border-color: #fff;
+}
+
+/* When there is only one CTA, style it as primary */
+.hero.dark p:last-child a:only-child {
+  background: #2563eb;
+  border: none;
+}
+
+@media (width <= 600px) {
+  .hero.dark {
+    min-height: 360px;
+    padding: 3.5rem 1.25rem;
+  }
+
+  .hero.dark p:last-child {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero.dark p:last-child a:first-child,
+  .hero.dark p:last-child a:last-child {
+    width: 100%;
+    text-align: center;
+  }
 }
