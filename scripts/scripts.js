@@ -342,6 +342,7 @@ function buildDynamicMediaImages(main) {
 // Returning null for non-DM URLs lets the caller fall through to the
 // standard path-only optimization. This is the regression guard for
 // non-DM images on the same page.
+// eslint-disable-next-line no-underscore-dangle
 window.__dmRender__ = (src, alt) => {
   const family = detectDynamicMediaUrl(src);
   if (!family) return null;
@@ -363,7 +364,9 @@ window.__dmRender__ = (src, alt) => {
  * @returns {Element} picture element
  */
 export function createOptimizedPicture(src, alt = '', eager = false, breakpoints = undefined) {
+  // eslint-disable-next-line no-underscore-dangle
   if (typeof window.__dmRender__ === 'function') {
+    // eslint-disable-next-line no-underscore-dangle
     const dmPicture = window.__dmRender__(src, alt);
     if (dmPicture) {
       if (eager) dmPicture.querySelector('img')?.setAttribute('loading', 'eager');
