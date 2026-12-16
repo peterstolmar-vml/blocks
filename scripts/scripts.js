@@ -43,6 +43,12 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
 
 // --- BEGIN DM/Scene7 auto-block v2 (excat-generated) ---
 
+/**
+ * Site themes selected by page Metadata "Template" (e.g. Template: visible -> styles/visible.css).
+ * Only listed names load a stylesheet, so other templates never request a missing file.
+ */
+const TEMPLATE_STYLES = ['visible'];
+
 const DM_BREAKPOINTS = [
   { media: '(min-width: 600px)', width: 2000 }, // desktop
   { width: 750 }, // mobile / fallback (no media)
@@ -511,6 +517,25 @@ function decorateSectionMetadata(main) {
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
+/**
+ * Visible pages: marks default-content roles that CSS would otherwise need sibling selectors for
+ * (those break in the DA quick-edit canvas, which wraps each editable element):
+ * `p.lead` = first paragraph right after an h1/h2, `p.footnote-continued` = a footnote
+ * (`<p><sup>N</sup>…`) that follows another footnote.
+ * @param {Element} main The container element
+ */
+function decorateVisibleDefaultContent(main) {
+  if (!document.body.classList.contains('visible')) return;
+  const isFootnote = (el) => el?.tagName === 'P' && el.firstChild?.nodeName === 'SUP';
+  main.querySelectorAll('.default-content-wrapper').forEach((wrapper) => {
+    [...wrapper.children].forEach((el) => {
+      const prev = el.previousElementSibling;
+      if (el.tagName === 'P' && /^H[12]$/.test(prev?.tagName || '')) el.classList.add('lead');
+      if (isFootnote(el) && isFootnote(prev)) el.classList.add('footnote-continued');
+    });
+  });
+}
+
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
@@ -518,6 +543,7 @@ export function decorateMain(main) {
   decorateSectionMetadata(main);
   decorateBlocks(main);
   decorateButtons(main);
+  decorateVisibleDefaultContent(main);
 }
 
 /**
@@ -527,6 +553,9 @@ export function decorateMain(main) {
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
+  // site themes chosen by page Metadata "Template" (body class), loaded before first paint
+  const themed = TEMPLATE_STYLES.find((name) => document.body.classList.contains(name));
+  if (themed) await loadCSS(`${window.hlx.codeBasePath}/styles/${themed}.css`);
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);

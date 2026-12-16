@@ -2,13 +2,29 @@
 const isDesktop = window.matchMedia('(width >= 1024px)');
 
 /**
- * Fetches the nav fragment. Metadata-independent dual fetch:
- * /content/nav.plain.html (local preview) first, then /nav.plain.html (DA/EDS).
+ * Path of the nav document from page metadata `nav` (e.g. /drafts/ema/m/nav).
+ * @returns {string|null} root-relative path without extension, or null when not authored
+ */
+function metaNavPath() {
+  const meta = document.head.querySelector('meta[name="nav"]');
+  const value = meta && meta.content.trim();
+  if (!value) return null;
+  try {
+    return new URL(value, window.location).pathname.replace(/(\.plain)?\.html$/, '');
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Fetches the nav fragment. Dual fetch: /content<path>.plain.html (local preview) first,
+ * then <path>.plain.html (DA/EDS).
+ * @param {string} path root-relative nav document path
  * @returns {Promise<{html: string, base: string}|null>}
  */
-async function fetchNav() {
-  let resp = await fetch('/content/nav.plain.html');
-  if (!resp.ok) resp = await fetch('/nav.plain.html');
+async function fetchNav(path) {
+  let resp = path.startsWith('/content/') ? null : await fetch(`/content${path}.plain.html`);
+  if (!resp || !resp.ok) resp = await fetch(`${path}.plain.html`);
   if (!resp.ok) return null;
   return { html: await resp.text(), base: resp.url };
 }
@@ -115,8 +131,13 @@ function buildSections(nav, section) {
     const item = document.createElement('li');
     item.className = 'nav-item';
     const subList = li.querySelector(':scope > ul');
-    const labelEl = [...li.children].find((c) => c !== subList);
-    const label = (labelEl || li).textContent.trim();
+    // label: the content before the nested list (<p>, <a>, <strong> or bare text)
+    const label = [...li.childNodes]
+      .filter((n) => n !== subList)
+      .map((n) => n.textContent)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!subList) {
       const link = li.querySelector('a');
       if (link) {
@@ -174,6 +195,16 @@ function buildTools(section) {
     section.querySelectorAll('a').forEach((a) => {
       a.className = 'nav-tool-link';
       const li = document.createElement('li');
+      // icon-only link (image, no text, e.g. search / cart): the image alt is its name
+      const img = a.querySelector('img');
+      if (img && !a.textContent.trim()) {
+        a.classList.add('nav-tool-icon');
+        li.className = 'nav-tool-icon-item';
+        if (!a.getAttribute('aria-label') && img.getAttribute('alt')) {
+          a.setAttribute('aria-label', img.getAttribute('alt'));
+        }
+        img.alt = '';
+      }
       li.append(a);
       list.append(li);
     });
@@ -187,7 +218,11 @@ function buildTools(section) {
  * @param {Element} block The header block element
  */
 export default async function decorate(block) {
-  const fetched = await fetchNav();
+  const metaPath = metaNavPath();
+  // a nav chosen by page metadata gets the complete header styling (tokens, icons,
+  // bar height, icon tools); the legacy site-wide /nav keeps its current rendering
+  if (metaPath) block.dataset.nav = metaPath;
+  const fetched = await fetchNav(metaPath || '/nav');
   block.textContent = '';
   if (!fetched) return;
 
@@ -220,12 +255,19 @@ export default async function decorate(block) {
   const tools = buildTools(toolsSection);
   menu.append(buildSections(nav, listSection), tools);
 
-  // mobile bar shows the tool links (e.g. Sign in) next to the hamburger
+  // mobile bar: text tool links (e.g. Sign in) next to the hamburger,
+  // icon tool links (e.g. search, cart) after the logo
   const barTools = document.createElement('div');
   barTools.className = 'nav-bar-tools';
-  tools.querySelectorAll('a').forEach((a) => barTools.append(a.cloneNode(true)));
+  const barIcons = document.createElement('div');
+  barIcons.className = 'nav-bar-icons';
+  tools.querySelectorAll('a').forEach((a) => {
+    (a.classList.contains('nav-tool-icon') ? barIcons : barTools).append(a.cloneNode(true));
+  });
 
-  nav.append(hamburger, barTools, buildBrand(brandSection), menu);
+  nav.append(hamburger, barTools, buildBrand(brandSection));
+  if (barIcons.children.length) nav.append(barIcons);
+  nav.append(menu);
 
   hamburger.addEventListener('click', () => {
     setMenu(nav, nav.getAttribute('aria-expanded') !== 'true');
@@ -247,6 +289,16 @@ export default async function decorate(block) {
     } else if (!isDesktop.matches && nav.getAttribute('aria-expanded') === 'true') {
       setMenu(nav, false);
       hamburger.focus();
+    }
+  });
+
+  // desktop: keyboard focus leaving an open dropdown (trigger + panel) closes it
+  nav.addEventListener('focusout', (e) => {
+    if (!isDesktop.matches) return;
+    const item = e.target.closest('.nav-item.is-open');
+    if (item && e.relatedTarget && !item.contains(e.relatedTarget)) {
+      const btn = item.querySelector('.nav-drop-trigger');
+      if (btn) setDrop(nav, btn, false);
     }
   });
 

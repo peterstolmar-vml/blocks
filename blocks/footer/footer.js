@@ -1,11 +1,27 @@
 /**
- * Fetches the footer fragment. Metadata-independent dual fetch:
- * /content/footer.plain.html (local preview) first, then /footer.plain.html (DA/EDS).
+ * Path of the footer document from page metadata `footer` (e.g. /drafts/ema/m/footer).
+ * @returns {string|null} root-relative path without extension, or null when not authored
+ */
+function metaFooterPath() {
+  const meta = document.head.querySelector('meta[name="footer"]');
+  const value = meta && meta.content.trim();
+  if (!value) return null;
+  try {
+    return new URL(value, window.location).pathname.replace(/(\.plain)?\.html$/, '');
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Fetches the footer fragment. Dual fetch: /content<path>.plain.html (local preview) first,
+ * then <path>.plain.html (DA/EDS).
+ * @param {string} path root-relative footer document path
  * @returns {Promise<{html: string, base: string}|null>}
  */
-async function fetchFooter() {
-  let resp = await fetch('/content/footer.plain.html');
-  if (!resp.ok) resp = await fetch('/footer.plain.html');
+async function fetchFooter(path) {
+  let resp = path.startsWith('/content/') ? null : await fetch(`/content${path}.plain.html`);
+  if (!resp || !resp.ok) resp = await fetch(`${path}.plain.html`);
   if (!resp.ok) return null;
   return { html: await resp.text(), base: resp.url };
 }
@@ -127,7 +143,11 @@ function buildBar(section) {
  * @param {Element} block The footer block element
  */
 export default async function decorate(block) {
-  const fetched = await fetchFooter();
+  const metaPath = metaFooterPath();
+  // a footer chosen by page metadata gets the complete styling (brand tokens);
+  // the legacy site-wide /footer keeps its current rendering
+  if (metaPath) block.dataset.footer = metaPath;
+  const fetched = await fetchFooter(metaPath || '/footer');
   block.textContent = '';
   if (!fetched) return;
 
