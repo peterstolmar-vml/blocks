@@ -4,6 +4,17 @@ footer {
   background-color: var(--color-white);
 }
 
+/*
+ * Footer chosen by page metadata (footer.js sets data-footer, e.g. Visible
+ * /drafts/ema/m/footer): brand tokens. Scoped so the legacy site-wide /footer
+ * keeps its current rendering.
+ */
+footer:has(.footer[data-footer]),
+footer .footer[data-footer] {
+  --color-white: #fff;
+  --color-brand-blue: #1800ff;
+}
+
 footer .footer {
   font-family: arial, sans-serif;
   font-size: 16px;
@@ -252,6 +263,20 @@ footer .footer .footer-bar a:focus-visible {
 
   footer .footer .footer-copyright {
     margin-top: 32px;
+  }
+}
+
+/* breakpoint-exception: source tablet layout (768-1024px): full-bleed brand bar with
+   64px inner padding and a hairline above the legal row */
+@media (768px <= width <= 1024px) {
+  footer .footer[data-footer] .footer-legal {
+    padding-top: 1.875rem;
+    border-top: 1px solid #eee;
+  }
+
+  footer .footer[data-footer] .footer-bar {
+    margin: 2.5rem 0 0;
+    padding: 0 4rem;
   }
 }
 

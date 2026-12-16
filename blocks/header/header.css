@@ -296,6 +296,107 @@ body.nav-menu-open {
   }
 }
 
+/*
+ * Nav chosen by page metadata (header.js sets data-nav, e.g. Visible /drafts/ema/m/nav):
+ * brand tokens, source bar heights, menu icons and icon tools. Scoped so the legacy
+ * site-wide /nav keeps its current rendering.
+ */
+header:has(.header[data-nav]),
+header .header[data-nav] {
+  --nav-height: 4.625rem;
+  --color-white: #fff;
+  --color-promo-ink: #000330;
+}
+
+/* mobile bar: hamburger | text tools | logo | icon tools, evenly spread (as on source) */
+header .header[data-nav] nav {
+  justify-content: space-between;
+  gap: 0;
+}
+
+header .header[data-nav] nav .nav-hamburger-icon {
+  background-image: url('../../icons/nav-menu.svg');
+}
+
+header .header[data-nav] nav[aria-expanded="true"] .nav-hamburger-icon {
+  background-image: url('../../icons/nav-close.svg');
+}
+
+header .header[data-nav] nav .nav-drop-trigger::after {
+  background-image: url('../../icons/nav-chevron-right.svg');
+}
+
+header .header[data-nav] nav .nav-drop-back::before {
+  background-image: url('../../icons/nav-chevron-left.svg');
+  transform: none;
+}
+
+header .header[data-nav] nav .nav-bar-tools a.nav-tool-link:any-link {
+  color: var(--color-promo-ink);
+  white-space: nowrap;
+}
+
+/* icon links are direct flex items of the bar */
+header .header[data-nav] nav .nav-bar-icons {
+  display: contents;
+}
+
+header .header[data-nav] nav a.nav-tool-icon:any-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  line-height: 0;
+}
+
+header .header[data-nav] nav a.nav-tool-icon img {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* full 24px line box as the hit target (WCAG 2.2 target size) */
+header .header[data-nav] nav a.nav-drop-link:any-link {
+  display: inline-block;
+}
+
+/* icon tools sit in the mobile bar, so the menu lists only the text tools */
+header .header[data-nav] nav .nav-tools .nav-tool-icon-item {
+  display: none;
+}
+
+header .header[data-nav] nav a:focus-visible {
+  outline: 1px dashed #000;
+  outline-offset: 2px;
+}
+
+/* breakpoint-exception: the source header switches to its desktop layout at 1024px */
+@media (width >= 1024px) {
+  header:has(.header[data-nav]),
+  header .header[data-nav] {
+    --nav-height: 6.9375rem;
+  }
+
+  header .header[data-nav] nav {
+    justify-content: normal;
+  }
+
+  header .header[data-nav] nav .nav-bar-icons {
+    display: none;
+  }
+
+  header .header[data-nav] nav .nav-tool-list {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  header .header[data-nav] nav .nav-tools .nav-tool-icon-item {
+    display: block;
+  }
+}
+
 @keyframes nav-panel-slide-in {
   from {
     transform: translateX(-100%);
