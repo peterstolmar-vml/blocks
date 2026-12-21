@@ -136,6 +136,18 @@ a.csc-btn:any-link {
   font-size: 20px;
 }
 
+.csc-btn.small {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.csc-btn.icon.small {
+  min-width: 28px;
+  padding: 2px 6px;
+  font-size: 16px;
+}
+
 .csc-btn.tab {
   border-color: transparent;
   border-radius: 8px 8px 0 0;
@@ -620,7 +632,7 @@ body.csc-embed footer {
   font-size: 12px;
 }
 
-/* floating dock and quick ask */
+/* floating dock */
 .csc-dock {
   position: fixed;
   z-index: 950;
@@ -638,33 +650,6 @@ body.csc-embed footer {
   backdrop-filter: blur(14px);
   box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
   transform: translateX(-50%);
-}
-
-.csc-ask {
-  position: fixed;
-  z-index: 950;
-  bottom: 84px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(560px, 92vw);
-  padding: 8px;
-  border: 1px solid var(--csc-accent);
-  border-radius: 14px;
-  background: var(--csc-surface);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
-  transform: translateX(-50%);
-}
-
-.csc-ask input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: var(--csc-text);
-  font: 15px/1.4 var(--csc-font);
 }
 
 /* hover toolbar, selection bubble */
@@ -752,6 +737,383 @@ main a[href^='#ask=']::before {
   display: none;
 }
 
+/* dock badge for the number of checks to review */
+.csc-badge {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--csc-warn);
+  color: #111;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.csc-badge.is-error {
+  background: #ff6b6b;
+}
+
+/* simulated Coworker chat */
+.csc-cowork {
+  position: fixed;
+  z-index: 1050;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  border-left: 1px solid var(--csc-line);
+  background: var(--csc-surface);
+  box-shadow: -16px 0 40px rgb(0 0 0 / 40%);
+  color: var(--csc-text);
+  font-family: var(--csc-font);
+  transform: translateX(105%);
+  transition: transform 0.25s ease;
+}
+
+.csc-cowork.is-open {
+  transform: none;
+}
+
+.csc-cowork-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--csc-line);
+}
+
+.csc-cowork-head h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--csc-text);
+  font-family: var(--csc-font);
+  font-size: 18px;
+}
+
+.csc-cowork-body {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.csc-cowork-empty h3 {
+  margin: 0 0 6px;
+  color: var(--csc-text);
+  font-family: var(--csc-font);
+  font-size: 20px;
+}
+
+.csc-cowork-empty p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.csc-thread {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csc-turn {
+  display: flex;
+}
+
+.csc-turn.is-user {
+  justify-content: flex-end;
+}
+
+.csc-turn-body {
+  min-width: 0;
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--csc-surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.csc-turn.is-user .csc-turn-body {
+  background: linear-gradient(135deg, var(--csc-accent), var(--csc-accent-2));
+  color: #fff;
+}
+
+.csc-turn-body p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.csc-turn-body > :last-child {
+  margin-bottom: 0;
+}
+
+.csc-quote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--csc-accent);
+  background: rgb(255 255 255 / 8%);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.csc-turn-tools {
+  margin-top: 6px;
+}
+
+.csc-todos {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--csc-muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.csc-todos li::before {
+  content: '◌';
+  display: inline-block;
+  width: 18px;
+}
+
+.csc-todos li.is-run::before {
+  content: '◐';
+  animation: csc-spin 0.9s linear infinite;
+}
+
+.csc-todos li.is-done::before {
+  content: '✓';
+  color: var(--csc-ok);
+}
+
+.csc-typing {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.csc-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--csc-muted);
+  animation: csc-blink 1s ease-in-out infinite;
+}
+
+.csc-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.csc-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.csc-sim-card {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--csc-line);
+  border-radius: 10px;
+  background: var(--csc-surface);
+}
+
+.csc-sim-card p {
+  margin: 0;
+}
+
+.csc-simple {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.csc-composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+  padding: 12px 16px 4px;
+  border-top: 1px solid var(--csc-line);
+}
+
+.csc-composer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--csc-line);
+  border-radius: 10px;
+  background: var(--csc-bg);
+  color: var(--csc-text);
+  font: 14px/1.4 var(--csc-font);
+  resize: none;
+}
+
+.csc-composer textarea:focus-visible {
+  outline: 2px solid var(--csc-accent);
+  outline-offset: 1px;
+}
+
+.csc-quote-chip {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--csc-accent);
+  background: rgb(255 255 255 / 8%);
+  font-size: 12px;
+}
+
+.csc-quote-chip span {
+  flex: 1;
+  overflow: hidden;
+  color: var(--csc-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.csc-cowork-foot {
+  margin: 0;
+  padding: 4px 16px 12px;
+  color: var(--csc-muted);
+  font-size: 12px;
+}
+
+/* checks tab and pre-publish gate */
+.csc-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.csc-checks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csc-check {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 4px 10px;
+  padding: 12px;
+  border: 1px solid var(--csc-line);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.csc-check.is-error {
+  border-color: rgb(255 107 107 / 55%);
+}
+
+.csc-check-mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--csc-warn);
+  color: #111;
+  font-weight: 800;
+}
+
+.csc-check.is-error .csc-check-mark {
+  background: #ff6b6b;
+}
+
+.csc-check p {
+  margin: 4px 0 0;
+  color: var(--csc-muted);
+}
+
+.csc-check .csc-actions {
+  grid-column: 2;
+}
+
+.csc-fixed summary {
+  color: var(--csc-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.csc-fixed pre {
+  margin: 8px 0;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--csc-bg);
+  color: var(--csc-text);
+  font-size: 12px;
+}
+
+.csc-fixed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.csc-gate {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.csc-gate p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.csc-locate {
+  outline: 3px solid var(--csc-accent);
+  outline-offset: 6px;
+}
+
+/*
+ * Applied by csc-guard.js to a section whose text cannot be read: light text on a
+ * dark scrim. A 55% black layer lifts any backdrop, even white, above 4.5:1 for white text.
+ */
+.csc-readable.csc-readable {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+}
+
+.csc-readable.csc-readable::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+
+.csc-readable.csc-readable :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote):not(:has(img, video)) {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+}
+
+.csc-readable.csc-readable a:not(.button) {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+}
+
 .csc-warn {
   color: var(--csc-warn);
 }
@@ -763,6 +1125,23 @@ main a[href^='#ask=']::before {
 @keyframes csc-flow {
   to {
     background-position: 16px 0;
+  }
+}
+
+@keyframes csc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes csc-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
 
@@ -784,8 +1163,14 @@ main a[href^='#ask=']::before {
 
 @media (prefers-reduced-motion: reduce) {
   .csc-panel,
+  .csc-cowork,
   .csc-toast {
     transition: none;
+  }
+
+  .csc-todos li.is-run::before,
+  .csc-typing i {
+    animation: none;
   }
 
   .csc-step.is-active::before,

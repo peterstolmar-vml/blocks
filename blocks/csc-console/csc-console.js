@@ -6,14 +6,27 @@
  * Authoring (one row per setting, key in the first cell):
  *   campaign | link to a csc-campaign Structured Content document
  * Variants: (none) pipeline | layer (authoring tools only) | card (in-chat app)
+ *
+ * Related modules (loaded from here):
+ *   csc-copilot.js  hover toolbar, selection bubble, dock, prompt links
+ *   csc-chat.js     simulated Coworker chat, used when no real chat answers csc:agent
+ *   csc-guard.js    pre-publish checks (contrast, alt text, headings, links)
  */
 import initCopilot from './csc-copilot.js';
+import initChat from './csc-chat.js';
+import initGuard from './csc-guard.js';
 
 const STORE = 'csc:state';
 const REF = /^self:\/\/#(.+)$/;
 const MARK = { done: '✓', active: '●', pending: '○' };
 const WORD = { done: 'Done', active: 'In progress', pending: 'Queued' };
-const TABS = { stage: 'Stage', meta: 'Metadata', activity: 'Activity' };
+const TABS = {
+  stage: 'Stage',
+  meta: 'Metadata',
+  activity: 'Activity',
+  checks: 'Checks',
+};
+const ACK_MS = 700;
 
 const state = {
   campaign: {},
@@ -27,6 +40,8 @@ const state = {
 };
 const ui = {};
 const cache = new Map();
+const waiting = new Map();
+let seq = 0;
 let toastEl;
 let toastTimer;
 
@@ -143,6 +158,14 @@ export const fetchSC = (path) => {
 
 /* ---------- state, events, persistence ---------- */
 
+/* read-only view for the chat simulation */
+export const snapshot = () => ({
+  campaign: state.campaign,
+  stages: state.stages,
+  idx: state.idx,
+  base: state.base,
+});
+
 export const readStage = () => {
   try {
     return JSON.parse(store.get(STORE)) || {};
@@ -221,23 +244,38 @@ const parentOrigin = () => {
 };
 
 /**
- * One adapter between on-page controls and the Experience Workspace chat.
- * 1. window event "csc:agent" (listen anywhere on the page)
- * 2. postMessage to the embedding workspace, only to its real origin
- * 3. clipboard fallback so the prompt can always be pasted into the chat
+ * One adapter between on-page controls and the Coworker chat.
+ * 1. window event "csc:agent" (cancelable): a host script on the page can answer it and
+ *    call event.preventDefault() to say "handled".
+ * 2. when embedded in the workspace, postMessage to its real origin
+ *      out: { type: 'csc:agent-prompt', id, prompt, ctx }
+ *      in:  { type: 'csc:agent-ack', id } within ACK_MS, otherwise step 3
+ * 3. the simulated chat (csc-chat.js) answers, so every control works standalone too.
  * Re-point this single function to wire a different chat contract.
  */
 export const askAgent = (prompt, ctx = {}) => {
   const detail = { prompt, ctx: { path: window.location.pathname, ...ctx } };
-  window.dispatchEvent(new CustomEvent('csc:agent', { detail }));
-  const origin = parentOrigin();
-  if (origin) window.parent.postMessage({ type: 'csc:agent-prompt', ...detail }, origin);
   logActivity('human', 'You', `Asked Coworker: ${prompt.slice(0, 140)}`);
-  copy(prompt).then((copied) => {
-    let message = 'Prompt ready. Copy it from here into the chat.';
-    if (copied) message = 'Prompt copied. Paste it into the chat.';
-    toast(origin ? 'Sent to the workspace chat' : message, prompt);
-  });
+  const event = new CustomEvent('csc:agent', { detail, cancelable: true });
+  if (!window.dispatchEvent(event)) return;
+  ui.ensure();
+  const origin = parentOrigin();
+  if (!origin) {
+    ui.chat.receive(prompt, detail.ctx);
+    return;
+  }
+  seq += 1;
+  const id = `csc-${seq}`;
+  waiting.set(id, window.setTimeout(() => {
+    waiting.delete(id);
+    ui.chat.receive(prompt, detail.ctx);
+  }, ACK_MS));
+  window.parent.postMessage({ type: 'csc:agent-prompt', id, ...detail }, origin);
+};
+
+export const openChat = (options) => {
+  ui.ensure();
+  ui.chat.open(options);
 };
 
 /* ---------- pipeline actions ---------- */
@@ -304,6 +342,11 @@ const buildApproval = () => {
     when.required = !when.disabled;
   };
   const chips = el('div', 'csc-chips');
+  const gate = el('div', 'csc-gate');
+  const override = el('input');
+  override.type = 'checkbox';
+  const anyway = el('label', 'csc-radio');
+  anyway.append(override, el('span', '', 'Send anyway'));
   const who = btn('Who approves this?', 'ghost', () => {
     askAgent(`Who would need to approve publishing ${select.value}?`, { action: 'approvers' });
   });
@@ -313,6 +356,32 @@ const buildApproval = () => {
   send.value = 'send';
   const actions = el('div', 'csc-actions');
   actions.append(cancel, send);
+  let blocked = false;
+  const lock = () => {
+    send.disabled = blocked && !override.checked;
+  };
+  const paint = () => {
+    const info = ui.guard.summary();
+    blocked = info.errors > 0;
+    override.checked = false;
+    anyway.hidden = !blocked;
+    let text = 'Pre-publish checks passed.';
+    if (info.warnings) text = `Pre-publish checks passed with ${info.warnings} to review.`;
+    const many = info.errors > 1 ? 's' : '';
+    if (blocked) text = `${info.errors} issue${many} to fix before publishing.`;
+    gate.replaceChildren(el('p', blocked ? 'csc-warn' : 'csc-ok', text));
+    if (info.count) {
+      gate.append(btn('View checks', 'ghost', () => {
+        dialog.close();
+        ui.openPanel('checks');
+      }));
+    }
+    if (blocked) gate.append(anyway);
+    if (select.value !== pagePath()) {
+      gate.append(el('p', 'csc-muted', 'Checks cover the open page only.'));
+    }
+    lock();
+  };
   form.append(
     el('h2', '', 'Publish with approval'),
     el('p', 'csc-muted', 'Approvers are resolved from the site publish workflow and notified.'),
@@ -322,9 +391,12 @@ const buildApproval = () => {
     field('Comment', note),
     chips,
     who,
+    gate,
     actions,
   );
   form.addEventListener('change', sync);
+  select.addEventListener('change', paint);
+  override.addEventListener('change', lock);
   dialog.append(form);
   dialog.addEventListener('close', () => {
     if (dialog.returnValue !== 'send') return;
@@ -349,6 +421,13 @@ const buildApproval = () => {
     when.value = launch ? `${launch}T09:00` : '';
     form.elements['csc-mode'].value = kind;
     sync();
+    gate.replaceChildren(el('p', 'csc-muted', 'Running pre-publish checks…'));
+    send.disabled = true;
+    ui.guard.run().then(paint, () => {
+      gate.replaceChildren(el('p', 'csc-muted', 'Pre-publish checks are unavailable.'));
+      blocked = false;
+      lock();
+    });
     dialog.showModal();
   };
   sync();
@@ -446,13 +525,18 @@ const activityTab = () => {
 
 const renderPanel = () => {
   ui.tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)));
-  const views = { stage: stageTab, meta: metaTab, activity: activityTab };
+  const views = {
+    stage: stageTab,
+    meta: metaTab,
+    activity: activityTab,
+    checks: () => ui.guard.view(),
+  };
   ui.title.textContent = state.campaign.name || 'Content supply chain';
   ui.body.replaceChildren(views[state.tab]());
 };
 
 export const closePanel = () => {
-  if (!ui.root) return;
+  if (!ui.root || !ui.root.classList.contains('is-open')) return;
   ui.root.classList.remove('is-open');
   ui.root.setAttribute('inert', '');
   if (ui.opener && ui.opener.focus) ui.opener.focus();
@@ -483,25 +567,57 @@ const ensureUi = () => {
   ui.body = el('div', 'csc-panel-body');
   const foot = el('p', 'csc-panel-foot', 'Demo mode: progress is simulated.');
   ui.root.append(head, tabs, ui.body, foot);
+  ui.guard = initGuard({
+    el,
+    btn,
+    store,
+    toast,
+    copy,
+    askAgent,
+  });
+  ui.chat = initChat({
+    el,
+    btn,
+    copy,
+    toast,
+    snapshot,
+    advance,
+    logActivity,
+    guard: ui.guard,
+    closePanel,
+    openPanel: (...args) => ui.openPanel(...args),
+  });
   ui.approval = buildApproval();
   document.body.append(ui.root, ui.approval.dialog);
   ui.refresh = renderPanel;
+  window.addEventListener('message', (e) => {
+    const { data } = e;
+    if (!data || data.type !== 'csc:agent-ack' || e.origin !== parentOrigin()) return;
+    window.clearTimeout(waiting.get(data.id));
+    if (waiting.delete(data.id)) toast('Sent to the workspace chat');
+  });
+  window.addEventListener('csc:checks', () => {
+    if (ui.root.classList.contains('is-open') && state.tab === 'checks') renderPanel();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ui.root.classList.contains('is-open')) closePanel();
   });
   window.addEventListener('csc:stage', renderPanel);
 };
+ui.ensure = ensureUi;
 
 export const openPanel = (tab, idx) => {
   ensureUi();
   if (tab) state.tab = tab;
   if (Number.isInteger(idx)) state.sel = idx;
+  ui.chat.close();
   ui.opener = document.activeElement;
   ui.root.classList.add('is-open');
   ui.root.removeAttribute('inert');
   renderPanel();
   ui.close.focus();
 };
+ui.openPanel = openPanel;
 
 export const openApproval = (page, kind) => {
   ensureUi();
@@ -605,6 +721,7 @@ export default async function decorate(block) {
     toast,
     openPanel,
     openApproval,
+    openChat,
     daLink,
     el,
     btn,

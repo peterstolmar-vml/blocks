@@ -2,13 +2,14 @@
  * CSC Copilot: floating authoring controls for Experience Workspace.
  *  - hover toolbar (AEM-style outline + actions) on text, lists and images
  *  - selection bubble (RTE-adjacent micro-apps: tone, insights, tokens)
- *  - floating dock with the Coworker quick-ask, review and panel shortcuts
+ *  - floating dock: Coworker chat, checks (with issue count), publish, panel, author mode
  *  - prompt links: <a href="#ask=..."> in page content sends a prompt to the chat
  * Every action routes to the chat through the askAgent adapter of csc-console.
  * Loaded by csc-console; it has no styles of its own (see csc-console.css).
  */
+import { SKIP } from './csc-guard.js';
+
 const TARGETS = 'h1,h2,h3,h4,h5,h6,p,li,picture,blockquote';
-const SKIP = '.csc-ui, .csc-console, .csc-globe, .csc-channels';
 const TONES = ['Friendly', 'Bold', 'Formal', 'Concise'];
 const TOKENS = ['first_name', 'city', 'offer', 'segment'];
 const RISKY = /\b(best|guarantee[ds]?|revolutionary|unlimited|risk-free|always|never)\b/gi;
@@ -44,7 +45,7 @@ const place = (node, rect) => {
   node.style.left = `${left}px`;
 };
 
-const insights = (text) => {
+export const insights = (text) => {
   const words = text.match(/[\w’'-]+/g) || [];
   const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) || []).length);
   const vowels = (w) => Math.max(1, (w.match(/[aeiouy]+/gi) || []).length);
@@ -64,32 +65,6 @@ const initDock = (api, flags) => {
   const dock = el('div', 'csc-ui csc-dock');
   dock.setAttribute('role', 'toolbar');
   dock.setAttribute('aria-label', 'Experience Workspace tools');
-  const form = el('form', 'csc-ui csc-ask');
-  form.hidden = true;
-  const input = el('input');
-  input.type = 'text';
-  input.placeholder = 'Ask Coworker about this page…';
-  input.setAttribute('aria-label', 'Ask Coworker');
-  const scope = el('span', 'csc-chip');
-  const send = el('button', 'csc-btn primary', 'Send');
-  form.append(input, scope, send);
-  let selected = '';
-  const openAsk = (selection = '') => {
-    selected = selection;
-    scope.textContent = selection ? 'Selection' : 'This page';
-    form.hidden = false;
-    input.focus();
-  };
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const question = input.value.trim();
-    if (!question) return;
-    const quote = selected ? ` Selected text: "${selected}"` : '';
-    const page = `Context: page ${window.location.pathname}.${quote}`;
-    api.askAgent(`${question}\n\n${page}`, { source: 'dock' });
-    input.value = '';
-    form.hidden = true;
-  });
   const author = btn('✎ Author', 'dock-btn', () => {
     flags.on = !flags.on;
     api.store.set(KEY, flags.on ? '1' : '0');
@@ -99,21 +74,31 @@ const initDock = (api, flags) => {
   });
   author.setAttribute('aria-pressed', String(flags.on));
   document.body.classList.toggle('csc-authoring', flags.on);
+  const badge = el('span', 'csc-badge');
+  badge.hidden = true;
+  const checks = btn('✓ Checks', 'dock-btn', () => api.openPanel('checks'));
+  checks.append(badge);
+  window.addEventListener('csc:checks', (e) => {
+    const { count, errors } = e.detail;
+    badge.hidden = !count;
+    badge.textContent = String(count);
+    badge.classList.toggle('is-error', errors > 0);
+    checks.setAttribute('aria-label', count ? `Checks, ${count} to review` : 'Checks, all clear');
+  });
   dock.append(
-    btn('✦ Coworker', 'dock-btn', () => openAsk()),
-    btn('✓ Review', 'dock-btn', () => api.openApproval()),
+    btn('✦ Coworker', 'dock-btn', () => api.openChat()),
+    checks,
+    btn('⇪ Publish', 'dock-btn', () => api.openApproval()),
     btn('☰ Panel', 'dock-btn', () => api.openPanel()),
     author,
   );
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      openAsk();
+      api.openChat();
     }
-    if (e.key === 'Escape') form.hidden = true;
   });
-  document.body.append(dock, form);
-  return openAsk;
+  document.body.append(dock);
 };
 
 const initHover = (api, flags) => {
@@ -206,7 +191,7 @@ const insightsView = (api, text) => {
   return view;
 };
 
-const initBubble = (api, flags, openAsk) => {
+const initBubble = (api, flags) => {
   const { el, btn } = api;
   const bubble = el('div', 'csc-ui csc-bubble');
   const row = el('div', 'csc-bubble-bar');
@@ -236,7 +221,7 @@ const initBubble = (api, flags, openAsk) => {
     });
   };
   row.append(
-    btn('✦ Ask', 'tool wide', () => openAsk(text)),
+    btn('✦ Ask', 'tool wide', () => api.openChat({ quote: text })),
     btn('Tone ▾', 'tool wide', () => showPop(chips(TONES, rewrite))),
     btn('Insights', 'tool wide', () => showPop(insightsView(api, text))),
     btn('{ } Token', 'tool wide', () => {
@@ -292,8 +277,8 @@ export default function initCopilot(api) {
   const stored = api.store.get(KEY);
   const preview = /\.aem\.page$|^localhost$/.test(window.location.hostname);
   const flags = { on: stored ? stored === '1' : preview || window.parent !== window };
-  const openAsk = initDock(api, flags);
+  initDock(api, flags);
   initHover(api, flags);
-  initBubble(api, flags, openAsk);
+  initBubble(api, flags);
   initPromptLinks(api);
 }
