@@ -57,7 +57,26 @@ const EXTREMES = [{
 
 /* ---------- color math (WCAG 2.x relative luminance) ---------- */
 
-const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+/* lazy: only touch the DOM when actually needed, not at module parse time */
+let probeCtx = null;
+const getProbe = () => {
+  if (!probeCtx) {
+    probeCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  }
+  return probeCtx;
+};
+
+let pixelsEl = null;
+let pixelsCtx = null;
+const getPctx = () => {
+  if (!pixelsCtx) {
+    pixelsEl = document.createElement('canvas');
+    pixelsEl.width = 8;
+    pixelsEl.height = 8;
+    pixelsCtx = pixelsEl.getContext('2d', { willReadFrequently: true });
+  }
+  return pixelsCtx;
+};
 
 const parseColor = (css) => {
   const rgb = /^rgba?\(([^)]+)\)$/.exec(css || '');
@@ -74,6 +93,7 @@ const parseColor = (css) => {
       a,
     };
   }
+  const probe = getProbe();
   if (!probe || !css) return null;
   probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = '#000';
@@ -230,10 +250,23 @@ const gradientSamples = (kind, args, box, text) => {
 /* ---------- images ---------- */
 
 const pending = new Map();
-const pixels = document.createElement('canvas');
-pixels.width = 8;
-pixels.height = 8;
-const pctx = pixels.getContext('2d', { willReadFrequently: true });
+
+const readPixels = (img, crop) => {
+  const pctx = getPctx();
+  try {
+    pctx.clearRect(0, 0, 8, 8);
+    pctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, 8, 8);
+    const { data } = pctx.getImageData(0, 0, 8, 8);
+    return Array.from({ length: 64 }, (_, i) => ({
+      r: data[i * 4],
+      g: data[(i * 4) + 1],
+      b: data[(i * 4) + 2],
+      a: data[(i * 4) + 3] / 255,
+    }));
+  } catch {
+    return null;
+  }
+};
 
 const loadImage = (url) => {
   if (!pending.has(url)) {
@@ -282,22 +315,6 @@ const cropFor = (nat, box, text, fit, position) => {
     w: Math.max((right - left) / sx, 1),
     h: Math.max((bottom - top) / sy, 1),
   };
-};
-
-const readPixels = (img, crop) => {
-  try {
-    pctx.clearRect(0, 0, 8, 8);
-    pctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, 8, 8);
-    const { data } = pctx.getImageData(0, 0, 8, 8);
-    return Array.from({ length: 64 }, (_, i) => ({
-      r: data[i * 4],
-      g: data[(i * 4) + 1],
-      b: data[(i * 4) + 2],
-      a: data[(i * 4) + 3] / 255,
-    }));
-  } catch {
-    return null;
-  }
 };
 
 /* ---------- step 1: describe what is painted behind each piece of text ---------- */
