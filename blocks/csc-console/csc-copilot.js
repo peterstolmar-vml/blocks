@@ -155,22 +155,27 @@ const initHover = (api, flags) => {
     bar.hidden = false;
     place(bar, rect);
   };
+  let hideTimer = 0;
   let overBar = false;
   let overFrame = false;
-  const tryHide = () => {
-    if (!overBar && !overFrame) hide();
+  const scheduleHide = () => {
+    hideTimer = window.setTimeout(() => {
+      if (!overBar && !overFrame) hide();
+    }, 120);
   };
-  bar.addEventListener('mouseenter', () => { overBar = true; });
-  bar.addEventListener('mouseleave', () => { overBar = false; tryHide(); });
-  frame.addEventListener('mouseenter', () => { overFrame = true; });
-  frame.addEventListener('mouseleave', () => { overFrame = false; tryHide(); });
+  const cancelHide = () => window.clearTimeout(hideTimer);
+  bar.addEventListener('mouseenter', () => { overBar = true; cancelHide(); });
+  bar.addEventListener('mouseleave', () => { overBar = false; scheduleHide(); });
+  frame.addEventListener('mouseenter', () => { overFrame = true; cancelHide(); });
+  frame.addEventListener('mouseleave', () => { overFrame = false; scheduleHide(); });
   main.addEventListener('mouseover', (e) => {
     const node = e.target.closest(TARGETS);
     if (!flags.on || !node || node.closest(SKIP)) return;
+    cancelHide();
     overFrame = true;
     show(node);
   });
-  main.addEventListener('mouseleave', () => { overFrame = false; tryHide(); });
+  main.addEventListener('mouseleave', () => { overFrame = false; scheduleHide(); });
   window.addEventListener('scroll', hide, { passive: true });
   document.body.append(frame, bar);
 };
@@ -256,8 +261,8 @@ const initBubble = (api, flags) => {
     if (!bubble.contains(e.target)) closePop();
   });
   const hideBubble = () => {
+    if (activePop) return;
     bubble.hidden = true;
-    closePop();
   };
   const update = () => {
     const sel = window.getSelection();
@@ -265,7 +270,7 @@ const initBubble = (api, flags) => {
     const anchor = sel && sel.anchorNode ? sel.anchorNode.parentElement : null;
     const inside = anchor && anchor.closest('main') && !anchor.closest(SKIP);
     if (!flags.on || value.length < 4 || !inside) {
-      hideBubble();
+      if (!activePop) bubble.hidden = true;
       return;
     }
     text = value.replace(/\s+/g, ' ').slice(0, 400);
