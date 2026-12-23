@@ -24,6 +24,7 @@ import {
 export const MAX_PERSONAS = 100;
 export const BATCH = 10;
 const MAX_PACK = 14000;
+// eslint-disable-next-line prefer-regex-literals
 const CLAIMS = new RegExp(
   '\\b(guarantee[ds]?|best|risk-free|free|unlimited|always|never|revolutionary|proven)\\b',
   'gi',
