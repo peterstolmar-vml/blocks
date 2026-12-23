@@ -17,9 +17,9 @@
 }
 
 .hero p {
-  text-align: center;
   max-width: 1200px;
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .hero picture {
