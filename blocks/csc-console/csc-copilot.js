@@ -66,7 +66,10 @@ const initDock = (api, flags) => {
   dock.setAttribute('role', 'toolbar');
   dock.setAttribute('aria-label', 'Experience Workspace tools');
   const author = btn('✎ Author', 'dock-btn', () => {
-    flags.on = !flags.on;
+    if (flags.readonly) {
+      api.toast('Author mode is disabled on the live site');
+      return;
+    }
     api.store.set(KEY, flags.on ? '1' : '0');
     document.body.classList.toggle('csc-authoring', flags.on);
     author.setAttribute('aria-pressed', String(flags.on));
@@ -306,8 +309,12 @@ export default function initCopilot(api) {
   if (ready) return;
   ready = true;
   const stored = api.store.get(KEY);
+  const live = /\.aem\.live$/.test(window.location.hostname);
   const preview = /\.aem\.page$|^localhost$/.test(window.location.hostname);
-  const flags = { on: stored ? stored === '1' : preview || window.parent !== window };
+  const flags = {
+    on: !live && (stored ? stored === '1' : preview || window.parent !== window),
+    readonly: live,
+  };
   initDock(api, flags);
   initHover(api, flags);
   initBubble(api, flags);
