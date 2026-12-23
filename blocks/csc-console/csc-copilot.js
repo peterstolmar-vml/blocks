@@ -70,6 +70,7 @@ const initDock = (api, flags) => {
       api.toast('Author mode is disabled on the live site');
       return;
     }
+    flags.on = !flags.on;
     api.store.set(KEY, flags.on ? '1' : '0');
     document.body.classList.toggle('csc-authoring', flags.on);
     author.setAttribute('aria-pressed', String(flags.on));
