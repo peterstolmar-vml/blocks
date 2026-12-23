@@ -39,7 +39,6 @@ const textOf = (node) => {
 };
 
 const place = (node, rect) => {
-  /* position flush against the element — no gap so there is no dead zone to escape through */
   const top = rect.top - node.offsetHeight;
   const left = Math.min(Math.max(8, rect.left), window.innerWidth - node.offsetWidth - 8);
   node.style.top = `${top < 8 ? rect.bottom : top}px`;
@@ -134,6 +133,7 @@ const initHover = (api, flags) => {
     target = null;
   };
   const show = (node) => {
+    if (node === target) return;
     target = node;
     const type = kindOf(node);
     kind.textContent = type;
@@ -155,8 +155,6 @@ const initHover = (api, flags) => {
     bar.hidden = false;
     place(bar, rect);
   };
-  /* use mouseenter/mouseleave on the bar itself and on the frame overlay so moving
-     between the target element, the frame and the bar never hides the toolbar */
   let overBar = false;
   let overFrame = false;
   const tryHide = () => {
@@ -214,7 +212,6 @@ const initBubble = (api, flags) => {
     activePop = null;
   };
   const showPop = (node, trigger) => {
-    /* toggle: clicking the same button again closes the panel */
     if (activePop === trigger) {
       closePop();
       return;
@@ -254,9 +251,7 @@ const initBubble = (api, flags) => {
     insBtn,
     tokBtn,
   );
-  /* prevent mousedown from collapsing the selection before the button click fires */
   bubble.addEventListener('mousedown', (e) => e.preventDefault());
-  /* close pop when clicking outside the bubble */
   document.addEventListener('pointerdown', (e) => {
     if (!bubble.contains(e.target)) closePop();
   });
@@ -274,7 +269,6 @@ const initBubble = (api, flags) => {
       return;
     }
     text = value.replace(/\s+/g, ' ').slice(0, 400);
-    closePop();
     bubble.hidden = false;
     place(bubble, sel.getRangeAt(0).getBoundingClientRect());
   };
