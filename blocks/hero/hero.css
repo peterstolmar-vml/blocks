@@ -16,6 +16,12 @@
   color: var(--background-color);
 }
 
+.hero p {
+  text-align: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 .hero picture {
   position: absolute;
   z-index: -1;
