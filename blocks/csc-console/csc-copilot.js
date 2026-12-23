@@ -39,14 +39,15 @@ const textOf = (node) => {
 };
 
 const place = (node, rect) => {
-  const top = rect.top - node.offsetHeight - 8;
+  /* position flush against the element — no gap so there is no dead zone to escape through */
+  const top = rect.top - node.offsetHeight;
   const left = Math.min(Math.max(8, rect.left), window.innerWidth - node.offsetWidth - 8);
-  node.style.top = `${top < 8 ? rect.bottom + 8 : top}px`;
+  node.style.top = `${top < 8 ? rect.bottom : top}px`;
   node.style.left = `${left}px`;
 };
 
 export const insights = (text) => {
-  const words = text.match(/[\w’'-]+/g) || [];
+  const words = text.match(/[\w''-]+/g) || [];
   const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) || []).length);
   const vowels = (w) => Math.max(1, (w.match(/[aeiouy]+/gi) || []).length);
   const syllables = words.reduce((n, w) => n + vowels(w), 0);
@@ -154,17 +155,24 @@ const initHover = (api, flags) => {
     bar.hidden = false;
     place(bar, rect);
   };
+  /* use mouseenter/mouseleave on the bar itself and on the frame overlay so moving
+     between the target element, the frame and the bar never hides the toolbar */
+  let overBar = false;
+  let overFrame = false;
+  const tryHide = () => {
+    if (!overBar && !overFrame) hide();
+  };
+  bar.addEventListener('mouseenter', () => { overBar = true; });
+  bar.addEventListener('mouseleave', () => { overBar = false; tryHide(); });
+  frame.addEventListener('mouseenter', () => { overFrame = true; });
+  frame.addEventListener('mouseleave', () => { overFrame = false; tryHide(); });
   main.addEventListener('mouseover', (e) => {
     const node = e.target.closest(TARGETS);
-    if (!flags.on || !node || node === target || node.closest(SKIP)) return;
+    if (!flags.on || !node || node.closest(SKIP)) return;
+    overFrame = true;
     show(node);
   });
-  main.addEventListener('mouseleave', (e) => {
-    if (!bar.contains(e.relatedTarget)) hide();
-  });
-  bar.addEventListener('mouseleave', (e) => {
-    if (!main.contains(e.relatedTarget)) hide();
-  });
+  main.addEventListener('mouseleave', () => { overFrame = false; tryHide(); });
   window.addEventListener('scroll', hide, { passive: true });
   document.body.append(frame, bar);
 };
@@ -200,13 +208,27 @@ const initBubble = (api, flags) => {
   pop.hidden = true;
   bubble.append(row, pop);
   let text = '';
-  const showPop = (node) => {
+  let activePop = null;
+  const closePop = () => {
+    pop.hidden = true;
+    activePop = null;
+  };
+  const showPop = (node, trigger) => {
+    /* toggle: clicking the same button again closes the panel */
+    if (activePop === trigger) {
+      closePop();
+      return;
+    }
+    activePop = trigger;
     pop.replaceChildren(node);
     pop.hidden = false;
   };
   const chips = (items, onPick) => {
     const wrap = el('div', 'csc-chips');
-    items.forEach((item) => wrap.append(btn(item, 'chip', () => onPick(item))));
+    items.forEach((item) => wrap.append(btn(item, 'chip', () => {
+      onPick(item);
+      closePop();
+    })));
     return wrap;
   };
   const rewrite = (tone) => {
@@ -220,17 +242,27 @@ const initBubble = (api, flags) => {
       api.toast(copied ? `Copied ${token}` : token, 'Paste it where the token belongs');
     });
   };
+  const toneBtn = btn('Tone ▾', 'tool wide', () => showPop(chips(TONES, rewrite), toneBtn));
+  const insBtn = btn('Insights', 'tool wide', () => showPop(insightsView(api, text), insBtn));
+  const tokBtn = btn('{ } Token', 'tool wide', () => showPop(
+    chips(TOKENS.map((t) => `{{${t}}}`), copyToken),
+    tokBtn,
+  ));
   row.append(
     btn('✦ Ask', 'tool wide', () => api.openChat({ quote: text })),
-    btn('Tone ▾', 'tool wide', () => showPop(chips(TONES, rewrite))),
-    btn('Insights', 'tool wide', () => showPop(insightsView(api, text))),
-    btn('{ } Token', 'tool wide', () => {
-      showPop(chips(TOKENS.map((t) => `{{${t}}}`), copyToken));
-    }),
+    toneBtn,
+    insBtn,
+    tokBtn,
   );
+  /* prevent mousedown from collapsing the selection before the button click fires */
   bubble.addEventListener('mousedown', (e) => e.preventDefault());
-  const hide = () => {
+  /* close pop when clicking outside the bubble */
+  document.addEventListener('pointerdown', (e) => {
+    if (!bubble.contains(e.target)) closePop();
+  });
+  const hideBubble = () => {
     bubble.hidden = true;
+    closePop();
   };
   const update = () => {
     const sel = window.getSelection();
@@ -238,18 +270,18 @@ const initBubble = (api, flags) => {
     const anchor = sel && sel.anchorNode ? sel.anchorNode.parentElement : null;
     const inside = anchor && anchor.closest('main') && !anchor.closest(SKIP);
     if (!flags.on || value.length < 4 || !inside) {
-      hide();
+      hideBubble();
       return;
     }
     text = value.replace(/\s+/g, ' ').slice(0, 400);
-    pop.hidden = true;
+    closePop();
     bubble.hidden = false;
     place(bubble, sel.getRangeAt(0).getBoundingClientRect());
   };
   document.addEventListener('mouseup', () => window.setTimeout(update, 0));
   document.addEventListener('selectionchange', () => {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed) hide();
+    if (!sel || sel.isCollapsed) hideBubble();
   });
   document.body.append(bubble);
 };
